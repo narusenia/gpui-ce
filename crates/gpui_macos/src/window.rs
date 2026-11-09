@@ -72,7 +72,8 @@ type id = *mut Object;
 const nil: id = ptr::null_mut();
 type NSInteger = isize;
 type NSUInteger = usize;
-const NSNotFound: NSUInteger = NSUInteger::MAX;
+// AppKit's `NSNotFound` is `NSIntegerMax`, not `NSUIntegerMax`.
+const NSNotFound: NSUInteger = NSInteger::MAX as NSUInteger;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]

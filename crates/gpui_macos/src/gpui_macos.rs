@@ -47,7 +47,8 @@ use std::{
 
 pub(crate) type Id = *mut Object;
 pub(crate) type NSUInteger = usize;
-pub(crate) const NS_NOT_FOUND: NSUInteger = NSUInteger::MAX;
+// AppKit's `NSNotFound` is `NSIntegerMax`, not `NSUIntegerMax`.
+pub(crate) const NS_NOT_FOUND: NSUInteger = isize::MAX as NSUInteger;
 
 pub(crate) use dispatcher::*;
 pub(crate) use display::*;
