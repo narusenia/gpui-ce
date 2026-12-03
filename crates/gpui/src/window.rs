@@ -987,7 +987,7 @@ pub(crate) struct Frame {
     pub(crate) input_handlers: Vec<Option<PlatformInputHandler>>,
     pub(crate) tooltip_requests: Vec<Option<TooltipRequest>>,
     pub(crate) cursor_styles: Vec<CursorStyleRequest>,
-    #[cfg(any(test, feature = "test-support"))]
+    #[cfg(any(test, feature = "test-support", debug_assertions))]
     pub(crate) debug_bounds: FxHashMap<String, Bounds<Pixels>>,
     #[cfg(any(feature = "inspector", debug_assertions))]
     pub(crate) next_inspector_instance_ids: FxHashMap<Rc<crate::InspectorElementPath>, usize>,
@@ -1034,7 +1034,7 @@ impl Frame {
             tooltip_requests: Vec::new(),
             cursor_styles: Vec::new(),
 
-            #[cfg(any(test, feature = "test-support"))]
+            #[cfg(any(test, feature = "test-support", debug_assertions))]
             debug_bounds: FxHashMap::default(),
 
             #[cfg(any(feature = "inspector", debug_assertions))]
@@ -1061,7 +1061,7 @@ impl Frame {
         self.tab_stops.clear();
         self.focus = None;
 
-        #[cfg(any(test, feature = "test-support"))]
+        #[cfg(any(test, feature = "test-support", debug_assertions))]
         {
             self.debug_bounds.clear();
         }
@@ -1368,6 +1368,23 @@ fn default_bounds(display_id: Option<DisplayId>, cx: &mut App) -> WindowBounds {
 }
 
 impl Window {
+    /// The bounds of every element given a `debug_selector` in the last
+    /// rendered frame, keyed by selector. Recorded in debug and test builds
+    /// only; empty in release builds, where `debug_selector` is a no-op.
+    pub fn debug_bounds(&self) -> impl Iterator<Item = (&str, Bounds<Pixels>)> {
+        #[cfg(any(test, feature = "test-support", debug_assertions))]
+        {
+            self.rendered_frame
+                .debug_bounds
+                .iter()
+                .map(|(selector, bounds)| (selector.as_str(), *bounds))
+        }
+        #[cfg(not(any(test, feature = "test-support", debug_assertions)))]
+        {
+            std::iter::empty()
+        }
+    }
+
     pub(crate) fn new(
         handle: AnyWindowHandle,
         options: WindowOptions,
